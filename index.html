@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nutrition">
+  <meta name="theme-color" content="#0f1117">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutrition Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.27.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f5f5f3;--bg3:#eeeeed;
+  --text:#111;--text2:#666;--text3:#aaa;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.18);
+  --r:8px;--rl:12px;
+  --green:#3B6D11;--gbg:#EAF3DE;--gtxt:#27500A;
+  --amber:#BA7517;--abg:#FAEEDA;--atxt:#633806;
+  --red:#E24B4A;--rbg:#FCEBEB;--rtxt:#791F1F;
+  --blue:#185FA5;--bbg:#E6F1FB;--btxt:#0C447C;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0e0e0e;--bg2:#1a1a1a;--bg3:#252525;
+    --text:#f0f0f0;--text2:#888;--text3:#555;
+    --border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.18);
+    --green:#6EE7B7;--gbg:rgba(110,231,183,.12);--gtxt:#6EE7B7;
+    --amber:#F59E0B;--abg:rgba(245,158,11,.12);--atxt:#F59E0B;
+    --red:#FB7185;--rbg:rgba(251,113,133,.12);--rtxt:#FB7185;
+    --blue:#60A5FA;--bbg:rgba(96,165,250,.12);--btxt:#60A5FA;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg2);color:var(--text);min-height:100vh}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px 80px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:20px 0 14px;flex-wrap:wrap;gap:10px}
+.hdr-left{display:flex;align-items:center;gap:10px}
+.hdr-title{font-size:18px;font-weight:600}
+.dn{display:flex;align-items:center;gap:8px}
+.dnbtn{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:5px 11px;cursor:pointer;font-size:13px;color:var(--text2);font-family:inherit;transition:all .12s}
+.dnbtn:hover{border-color:var(--border2);color:var(--text)}
+.dlbl{font-size:13px;font-weight:500;color:var(--text);min-width:180px;text-align:center;line-height:1.3}
+.tbadge{display:inline-block;font-size:10px;background:var(--bbg);color:var(--btxt);padding:1px 7px;border-radius:10px;font-weight:500;margin-left:5px}
+.tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab-btn{padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit;transition:all .15s}
+.tab-btn.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-btn:hover{color:var(--text)}
+.tab-panel{display:none}
+.tab-panel.on{display:block}
+.macgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 12px}
+.mc{background:var(--bg);border-radius:var(--rl);border:1px solid var(--border);padding:11px 10px;text-align:center}
+.mc-l{font-size:11px;color:var(--text2);margin:0 0 3px;font-weight:500}
+.mc-v{font-size:15px;font-weight:600;color:var(--text);margin:0 0 5px;line-height:1.1}
+.mc-v span{font-size:10px;font-weight:400;color:var(--text3)}
+.mc-bar{height:4px;background:var(--bg2);border-radius:2px;overflow:hidden;margin:0 0 4px}
+.mc-fill{height:100%;border-radius:2px;transition:width .3s,background .3s}
+.mc-pct{font-size:11px;font-weight:500}
+.remrow{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:9px 14px;margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rem-l{font-size:12px;color:var(--text2);font-weight:500;flex-shrink:0}
+.rchip{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--bg2);color:var(--text2)}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin:0 0 12px}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:600}
+.card-sub{font-size:12px;color:var(--text2)}
+.empty{padding:22px;text-align:center;font-size:13px;color:var(--text3)}
+.log-tbl{width:100%;border-collapse:collapse}
+.log-tbl th{font-size:11px;color:var(--text3);font-weight:500;padding:6px 14px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg2)}
+.log-tbl th:not(:first-child){text-align:right}
+.log-tbl td{padding:8px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.log-tbl tr:last-child td{border-bottom:none}
+.log-tbl td:not(:first-child){text-align:right;color:var(--text2);font-size:12px;font-variant-numeric:tabular-nums}
+.td-name{color:var(--text);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delbtn{background:none;border:none;cursor:pointer;color:var(--text3);padding:2px 6px;border-radius:4px;font-size:14px;transition:all .12s}
+.delbtn:hover{color:var(--red);background:var(--rbg)}
+.tot-row{background:var(--bg2)}
+.tot-row td{font-weight:600;font-size:12px;color:var(--text);border-top:1px solid var(--border2)!important}
+.addfm{padding:14px 16px}
+.add-title{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--text)}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr auto;gap:7px;align-items:end;margin:0 0 10px}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fl{font-size:10px;color:var(--text2);font-weight:500}
+.fi{border:1px solid var(--border);border-radius:var(--r);padding:7px 9px;font-size:13px;background:var(--bg);color:var(--text);font-family:inherit;width:100%}
+.fi:focus{outline:none;border-color:var(--blue)}
+.addbtn{background:var(--green);color:#fff;border:none;border-radius:var(--r);padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;white-space:nowrap;transition:opacity .12s;align-self:end;height:36px}
+.addbtn:hover{opacity:.85}
+.presets{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;padding-bottom:2px}
+.presets::-webkit-scrollbar{display:none}
+.pbtn{flex-shrink:0;font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .12s;font-family:inherit}
+.pbtn:hover{border-color:var(--blue);color:var(--btxt);background:var(--bbg)}
+.plan-day{padding:14px 16px;border-bottom:1px solid var(--border)}
+.plan-day:last-child{border-bottom:none}
+.plan-day.today-d{background:var(--bbg)}
+.pd-hdr{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.pd-name{font-size:14px;font-weight:600;color:var(--text)}
+.pd-loc{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--bg2);color:var(--text2)}
+.pd-today{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--bbg);color:var(--btxt);font-weight:500}
+.pm{margin:0 0 8px;padding:8px 10px;border-radius:var(--r);background:var(--bg2)}
+.pm:last-child{margin:0}
+.pm-type{font-size:11px;color:var(--text3);margin:0 0 2px}
+.pm-food{font-size:13px;color:var(--text);line-height:1.4;margin:0 0 3px}
+.pm-macros{font-size:11px;color:var(--text3)}
+.note{background:var(--abg);border:1px solid var(--amber);border-radius:var(--r);padding:10px 14px;font-size:12px;color:var(--atxt);margin:0 0 14px;line-height:1.6}
+.ritual-card{background:var(--bbg);border:1px solid var(--blue);border-radius:var(--rl);padding:11px 14px;margin:0 0 12px}
+.ritual-hdr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--btxt);margin:0 0 8px}
+.ritual-hdr i{color:var(--btxt);flex-shrink:0}
+.ritual-close{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--btxt);font-size:16px;padding:0 2px;opacity:.7}
+.ritual-close:hover{opacity:1}
+.ritual-items{display:flex;flex-direction:column;gap:6px}
+.ri{display:flex;gap:10px;align-items:flex-start}
+.ri-time{font-size:11px;font-weight:600;color:var(--btxt);background:var(--bg);border-radius:6px;padding:1px 7px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.ri-text{font-size:12px;color:var(--btxt);line-height:1.5}
+.name-row{display:flex;gap:6px;align-items:stretch}
+.name-row .fi{flex:1;min-width:0}
+.lbtn{background:var(--bbg);color:var(--btxt);border:1px solid var(--blue);border-radius:var(--r);padding:7px 12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;font-family:inherit;transition:all .12s;flex-shrink:0}
+.lbtn:hover{background:var(--blue);color:#fff}
+.lbtn:disabled{opacity:.45;cursor:not-allowed}
+.lhint{font-size:11px;color:var(--green);margin:5px 0 0;display:none;font-style:italic}
+.input-wrap{position:relative;flex:1;min-width:0}
+.input-wrap .fi{width:100%;box-sizing:border-box}
+.sugg-box{position:absolute;top:calc(100% + 3px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:var(--r);max-height:230px;overflow-y:auto;z-index:300;display:none;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.sugg-item{padding:8px 12px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.sugg-item:last-child{border-bottom:none}
+.sugg-item:hover,.sugg-item.active{background:var(--bbg)}
+.sugg-name{flex:1;font-weight:500}
+.sugg-cal{font-size:11px;color:var(--text3);white-space:nowrap;margin-left:10px}
+.qty-wrap{display:flex;gap:8px;align-items:center}
+.qty-wrap .fi{max-width:90px}
+.qty-lbl{font-size:12px;color:var(--text3)}
+.rem-short{font-size:12px;padding:4px 10px;border-radius:8px;background:var(--rbg);color:var(--rtxt);font-weight:500}
+.rem-ok{font-size:12px;padding:4px 10px;border-radius:8px;background:var(--gbg);color:var(--gtxt)}
+.rem-alldone{font-size:13px;color:var(--green);font-weight:600}
+@media(max-width:600px){
+  .macgrid{grid-template-columns:repeat(3,1fr)}
+  .fgrid{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .fgrid>*:first-child{grid-column:1/-1}
+  .log-tbl th:nth-child(n+5),.log-tbl td:nth-child(n+5){display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="hdr-left">
+      <i class="ti ti-salad" style="font-size:20px;color:var(--green)" aria-hidden="true"></i>
+      <span class="hdr-title">Nutrition tracker</span>
+    </div>
+    <div class="dn">
+      <button class="dnbtn" onclick="go(-1)">&#8592;</button>
+      <div class="dlbl" id="dlbl"></div>
+      <button class="dnbtn" onclick="go(1)">&#8594;</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn on" onclick="showTab('log',this)">Today's log</button>
+    <button class="tab-btn" onclick="showTab('plan',this)">Meal plan</button>
+  </div>
+
+  <div class="tab-panel on" id="tab-log">
+    <div class="macgrid" id="macgrid"></div>
+    <div class="remrow" id="remrow"></div>
+    <div class="ritual-card" id="ritual-card">
+      <div class="ritual-hdr">
+        <i class="ti ti-droplet" style="font-size:15px" aria-hidden="true"></i>
+        <span>Daily gut rituals</span>
+        <button class="ritual-close" onclick="document.getElementById('ritual-card').style.display='none'" title="Dismiss">&#215;</button>
+      </div>
+      <div class="ritual-items">
+        <div class="ri"><span class="ri-time">Tonight</span><span class="ri-text">Soak 1 tbsp sabja + 1 tbsp chia + 1 tsp ground flaxseed in 500ml water — cover overnight</span></div>
+        <div class="ri"><span class="ri-time">Morning</span><span class="ri-text">Add half lemon juice + pinch pink salt — drink warm on empty stomach, wait 20 min before eating (~19g fibre)</span></div>
+        <div class="ri"><span class="ri-time">Night</span><span class="ri-text">1 tbsp isabgol (psyllium husk) in a large glass of water before bed</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">Food logged</span>
+        <span class="card-sub" id="entcount">0 entries</span>
+      </div>
+      <div id="logbody"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Add food</span></div>
+      <div class="addfm">
+        <div class="fgrid">
+          <div class="fg">
+            <label class="fl">Food name <span style="font-size:10px;color:var(--text3)">— type to see matches, click one to fill macros, then adjust qty</span></label>
+            <div class="name-row">
+              <div class="input-wrap">
+                <input class="fi" id="fn" type="text" placeholder="type to see suggestions…" oninput="fp(this.value);showSugg(this.value)" onkeydown="suggNav(event)" autocomplete="off" onblur="setTimeout(hideSugg,160)">
+                <div id="sugg" class="sugg-box"></div>
+              </div>
+              <button class="lbtn" id="lbtn" onclick="lookupMacros()">Look up ↗</button>
+            </div>
+            <div class="lhint" id="lhint">Approximate values filled — check and adjust before adding</div>
+          </div>
+          <div class="fg" id="qty-row" style="display:none">
+            <label class="fl">Qty / servings <span style="font-size:10px;color:var(--text3)">(1 = one serving as matched)</span></label>
+            <div class="qty-wrap">
+              <input class="fi" id="fqty" type="number" min="0.25" max="20" step="0.25" value="1" oninput="scaleQty()">
+              <span id="qty-lbl" class="qty-lbl">× 1 serving</span>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl">Calories</label>
+            <input class="fi" id="fc" type="number" placeholder="0" min="0">
+          </div>
+          <div class="fg">
+            <label class="fl">Protein (g)</label>
+            <input class="fi" id="fp2" type="number" placeholder="0" min="0">
+          </div>
+          <div class="fg">
+            <label class="fl">Carbs (g)</label>
+            <input class="fi" id="fca" type="number" placeholder="0" min="0">
+          </div>
+          <div class="fg">
+            <label class="fl">Fat (g)</label>
+            <input class="fi" id="ff" type="number" placeholder="0" min="0">
+          </div>
+          <div class="fg">
+            <label class="fl">Fibre (g)</label>
+            <input class="fi" id="ffi" type="number" placeholder="0" min="0">
+          </div>
+          <button class="addbtn" onclick="addEntry()">Add</button>
+        </div>
+        <div class="presets" id="presets"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-plan">
+    <div class="note">
+      <strong>Daily targets:</strong> 2,000 kcal &nbsp;|&nbsp; 130g protein &nbsp;|&nbsp; 246g carbs &nbsp;|&nbsp; 55g fat &nbsp;|&nbsp; 35g fibre<br>
+      Add 1 tbsp psyllium husk in water each night to top up fibre. Verify restaurant availability on Zomato before ordering.
+    </div>
+    <div class="card" id="plancard"></div>
+  </div>
+</div>
+
+<script>
+const T={cal:2000,p:130,c:246,f:55,fi:35};
+const PR=[
+  {n:"4 boiled eggs",cal:280,p:24,c:2,f:20,fi:0},
+  {n:"3 scrambled eggs",cal:210,p:18,c:2,f:15,fi:0},
+  {n:"Oats 50g + 150ml milk",cal:225,p:9,c:35,f:6,fi:4},
+  {n:"Banana",cal:90,p:1,c:23,f:0,fi:3},
+  {n:"Apple",cal:80,p:0,c:21,f:0,fi:4},
+  {n:"Guava 1 medium",cal:68,p:3,c:14,f:1,fi:5},
+  {n:"2 multigrain toast",cal:140,p:6,c:24,f:2,fi:3},
+  {n:"2 whole wheat roti",cal:160,p:5,c:32,f:2,fi:3},
+  {n:"Almonds 20g",cal:116,p:4,c:4,f:10,fi:2},
+  {n:"Yogurt plain 150g",cal:90,p:8,c:7,f:3,fi:0},
+  {n:"Dal tadka 1 bowl",cal:180,p:9,c:28,f:4,fi:7},
+  {n:"Dal makhani 1 bowl",cal:230,p:10,c:30,f:8,fi:8},
+  {n:"Rajma 1 cup cooked",cal:215,p:13,c:38,f:1,fi:13},
+  {n:"Chicken tikka 6 pcs",cal:200,p:30,c:5,f:7,fi:0},
+  {n:"Tandoori chicken 200g",cal:330,p:50,c:8,f:10,fi:0},
+  {n:"Grilled fish 200g",cal:280,p:44,c:0,f:10,fi:0},
+  {n:"Tuna can 185g in water",cal:140,p:32,c:0,f:1,fi:0},
+  {n:"Brown rice 1 cup cooked",cal:215,p:5,c:45,f:2,fi:4},
+  {n:"Mixed veg salad large",cal:80,p:3,c:15,f:1,fi:4},
+  {n:"Nandos quarter chicken breast",cal:290,p:42,c:0,f:10,fi:0},
+  {n:"Nandos half chicken",cal:540,p:68,c:0,f:24,fi:0},
+  {n:"Nandos spicy rice",cal:230,p:5,c:48,f:3,fi:2},
+  {n:"Nandos broccoli side",cal:35,p:3,c:4,f:0,fi:2},
+  {n:"Protein Chef butter chicken",cal:580,p:38,c:45,f:18,fi:5},
+  {n:"Protein Chef chicken keema",cal:520,p:42,c:35,f:16,fi:4},
+  {n:"EatFit grilled chicken bowl",cal:450,p:35,c:50,f:10,fi:6},
+  {n:"Super you protein bar",cal:200,p:20,c:18,f:6,fi:2},
+  {n:"Yoga Bar protein oats 1 packet",cal:250,p:20,c:30,f:5,fi:3},
+  {n:"Psyllium husk 1 tbsp",cal:20,p:0,c:6,f:0,fi:4},
+  {n:"Paneer 100g",cal:265,p:18,c:4,f:20,fi:0},
+  {n:"Moong dal chilla 3 pcs",cal:220,p:13,c:33,f:5,fi:5},
+  {n:"Egg bhurji 3 eggs",cal:230,p:17,c:5,f:16,fi:0},
+  {n:"Morning sabja + chia + flax drink",cal:55,p:2,c:7,f:3,fi:9},
+];
+
+
+const DB={
+  // LENTILS & PULSES
+  "dal tadka":{cal:180,p:9,c:28,f:4,fi:7},
+  "dal tadka 1 cup":{cal:180,p:9,c:28,f:4,fi:7},
+  "dal makhani":{cal:230,p:10,c:30,f:8,fi:8},
+  "chana dal":{cal:200,p:13,c:33,f:3,fi:8},
+  "moong dal":{cal:150,p:10,c:25,f:1,fi:6},
+  "toor dal":{cal:175,p:11,c:30,f:1,fi:6},
+  "arhar dal":{cal:175,p:11,c:30,f:1,fi:6},
+  "masoor dal":{cal:160,p:12,c:26,f:1,fi:8},
+  "urad dal":{cal:190,p:13,c:32,f:2,fi:7},
+  "moong dal green":{cal:105,p:7,c:19,f:0,fi:8},
+  "rajma":{cal:215,p:13,c:38,f:1,fi:13},
+  "rajma 1 cup":{cal:215,p:13,c:38,f:1,fi:13},
+  "chole":{cal:230,p:12,c:35,f:5,fi:10},
+  "chana masala":{cal:230,p:12,c:35,f:5,fi:10},
+  "black chana":{cal:190,p:12,c:32,f:2,fi:9},
+  "kala chana":{cal:190,p:12,c:32,f:2,fi:9},
+  "moong sprouts 100g":{cal:30,p:3,c:6,f:0,fi:2},
+  "moong sprouts 1 cup":{cal:50,p:5,c:10,f:0,fi:3},
+  "mixed dal":{cal:170,p:10,c:28,f:2,fi:7},
+  "panchmel dal":{cal:185,p:11,c:30,f:3,fi:8},
+  "sambhar 1 cup":{cal:95,p:5,c:16,f:2,fi:5},
+  "sambar 1 cup":{cal:95,p:5,c:16,f:2,fi:5},
+  // BREADS
+  "whole wheat roti":{cal:80,p:3,c:16,f:1,fi:2},
+  "roti":{cal:80,p:3,c:16,f:1,fi:2},
+  "chapati":{cal:80,p:3,c:16,f:1,fi:2},
+  "multigrain roti":{cal:85,p:3,c:17,f:1,fi:3},
+  "plain paratha":{cal:150,p:4,c:22,f:5,fi:2},
+  "paratha":{cal:150,p:4,c:22,f:5,fi:2},
+  "aloo paratha":{cal:200,p:5,c:32,f:7,fi:3},
+  "gobi paratha":{cal:180,p:5,c:28,f:6,fi:3},
+  "pyaz paratha":{cal:175,p:4,c:27,f:6,fi:2},
+  "naan":{cal:260,p:9,c:45,f:5,fi:2},
+  "garlic naan":{cal:290,p:8,c:50,f:7,fi:2},
+  "butter naan":{cal:300,p:8,c:48,f:9,fi:2},
+  "tandoori roti":{cal:90,p:3,c:18,f:1,fi:2},
+  "puri":{cal:130,p:3,c:18,f:6,fi:1},
+  "bhatura":{cal:200,p:5,c:30,f:7,fi:1},
+  "missi roti":{cal:100,p:5,c:17,f:2,fi:3},
+  "bajra roti":{cal:95,p:4,c:18,f:2,fi:3},
+  "multigrain bread 1 slice":{cal:70,p:3,c:12,f:1,fi:2},
+  "white bread 1 slice":{cal:80,p:2,c:15,f:1,fi:1},
+  "brown bread 1 slice":{cal:75,p:3,c:14,f:1,fi:2},
+  "pav 1 piece":{cal:100,p:3,c:19,f:2,fi:1},
+  // RICE
+  "white rice 1 cup":{cal:200,p:4,c:44,f:0,fi:1},
+  "brown rice 1 cup":{cal:215,p:5,c:45,f:2,fi:4},
+  "basmati rice 1 cup":{cal:210,p:4,c:46,f:0,fi:1},
+  "jeera rice 1 cup":{cal:220,p:4,c:46,f:3,fi:1},
+  "pulao 1 cup":{cal:240,p:5,c:48,f:5,fi:2},
+  "veg biryani":{cal:380,p:9,c:65,f:10,fi:5},
+  "chicken biryani":{cal:450,p:25,c:55,f:15,fi:3},
+  "mutton biryani":{cal:520,p:30,c:55,f:20,fi:3},
+  "egg biryani":{cal:380,p:18,c:52,f:12,fi:3},
+  "khichdi 1 cup":{cal:200,p:8,c:38,f:3,fi:5},
+  "curd rice 1 cup":{cal:220,p:7,c:40,f:4,fi:1},
+  // CHICKEN
+  "chicken breast 100g":{cal:165,p:31,c:0,f:4,fi:0},
+  "chicken breast 150g":{cal:248,p:47,c:0,f:5,fi:0},
+  "chicken breast 200g":{cal:330,p:62,c:0,f:8,fi:0},
+  "chicken thigh 100g":{cal:209,p:26,c:0,f:11,fi:0},
+  "chicken leg 100g":{cal:185,p:26,c:0,f:9,fi:0},
+  "chicken wings 100g":{cal:203,p:24,c:0,f:12,fi:0},
+  "chicken tikka 100g":{cal:165,p:25,c:4,f:6,fi:0},
+  "chicken tikka 150g":{cal:248,p:38,c:6,f:9,fi:0},
+  "chicken tikka 6 pieces":{cal:200,p:30,c:5,f:7,fi:0},
+  "butter chicken":{cal:350,p:28,c:15,f:18,fi:2},
+  "butter chicken 200g":{cal:350,p:28,c:15,f:18,fi:2},
+  "chicken tikka masala":{cal:300,p:25,c:12,f:16,fi:2},
+  "chicken curry":{cal:280,p:25,c:10,f:15,fi:2},
+  "chicken keema":{cal:290,p:28,c:8,f:16,fi:2},
+  "chicken keema 200g":{cal:290,p:28,c:8,f:16,fi:2},
+  "tandoori chicken 100g":{cal:165,p:25,c:4,f:5,fi:0},
+  "tandoori chicken 200g":{cal:330,p:50,c:8,f:10,fi:0},
+  "tandoori chicken 1 leg":{cal:220,p:30,c:5,f:8,fi:0},
+  "chicken 65 100g":{cal:220,p:20,c:10,f:10,fi:0},
+  "chilli chicken":{cal:250,p:22,c:12,f:12,fi:1},
+  "chicken korma":{cal:320,p:24,c:10,f:20,fi:1},
+  "palak chicken":{cal:240,p:28,c:8,f:10,fi:4},
+  "chicken malai tikka 100g":{cal:230,p:24,c:5,f:12,fi:0},
+  "chicken kabab 1 piece":{cal:70,p:10,c:2,f:3,fi:0},
+  "seekh kebab chicken 1 piece":{cal:80,p:10,c:3,f:3,fi:0},
+  "chicken roll":{cal:380,p:25,c:45,f:12,fi:3},
+  "chicken frankie":{cal:380,p:22,c:48,f:12,fi:3},
+  "grilled chicken 100g":{cal:165,p:31,c:0,f:4,fi:0},
+  "roasted chicken 100g":{cal:200,p:28,c:0,f:10,fi:0},
+  "chicken salad":{cal:200,p:28,c:8,f:7,fi:3},
+  "chicken shawarma":{cal:400,p:28,c:38,f:14,fi:3},
+  "chicken sandwich":{cal:350,p:25,c:35,f:10,fi:2},
+  // MUTTON / LAMB
+  "mutton curry":{cal:320,p:27,c:8,f:20,fi:1},
+  "mutton rogan josh":{cal:340,p:28,c:6,f:22,fi:1},
+  "mutton keema":{cal:310,p:26,c:6,f:20,fi:1},
+  "seekh kebab mutton 1 piece":{cal:90,p:9,c:3,f:5,fi:0},
+  "mutton chops 100g":{cal:290,p:25,c:0,f:20,fi:0},
+  "lamb 100g":{cal:250,p:25,c:0,f:17,fi:0},
+  "mutton biryani 1 plate":{cal:520,p:30,c:55,f:20,fi:3},
+  "nihari":{cal:350,p:30,c:5,f:23,fi:1},
+  // EGGS
+  "boiled egg":{cal:70,p:6,c:1,f:5,fi:0},
+  "1 boiled egg":{cal:70,p:6,c:1,f:5,fi:0},
+  "2 boiled eggs":{cal:140,p:12,c:1,f:10,fi:0},
+  "3 boiled eggs":{cal:210,p:18,c:2,f:15,fi:0},
+  "4 boiled eggs":{cal:280,p:24,c:2,f:20,fi:0},
+  "6 boiled eggs":{cal:420,p:36,c:3,f:30,fi:0},
+  "fried egg":{cal:90,p:6,c:1,f:7,fi:0},
+  "scrambled eggs 2":{cal:180,p:14,c:2,f:13,fi:0},
+  "scrambled eggs 3":{cal:260,p:20,c:3,f:19,fi:0},
+  "omelette 2 eggs":{cal:170,p:13,c:2,f:12,fi:0},
+  "omelette 3 eggs":{cal:250,p:19,c:3,f:18,fi:0},
+  "egg bhurji 2 eggs":{cal:160,p:12,c:4,f:11,fi:0},
+  "egg bhurji 3 eggs":{cal:230,p:17,c:5,f:16,fi:0},
+  "egg curry 2 eggs":{cal:200,p:14,c:8,f:13,fi:1},
+  "egg white 1":{cal:17,p:4,c:0,f:0,fi:0},
+  "egg white 2":{cal:34,p:7,c:0,f:0,fi:0},
+  "egg white 4":{cal:68,p:14,c:1,f:0,fi:0},
+  "egg white 6":{cal:102,p:21,c:1,f:0,fi:0},
+  // FISH & SEAFOOD
+  "fish curry":{cal:220,p:25,c:5,f:10,fi:1},
+  "grilled fish 100g":{cal:140,p:22,c:0,f:5,fi:0},
+  "grilled fish 150g":{cal:210,p:33,c:0,f:8,fi:0},
+  "grilled fish 200g":{cal:280,p:44,c:0,f:10,fi:0},
+  "tuna 100g":{cal:116,p:26,c:0,f:1,fi:0},
+  "tuna can":{cal:140,p:32,c:0,f:1,fi:0},
+  "salmon 100g":{cal:208,p:20,c:0,f:13,fi:0},
+  "prawn curry":{cal:200,p:22,c:5,f:9,fi:1},
+  "prawns 100g":{cal:99,p:24,c:0,f:1,fi:0},
+  "fish tikka 100g":{cal:150,p:22,c:3,f:6,fi:0},
+  "pomfret 100g":{cal:95,p:19,c:0,f:2,fi:0},
+  "rohu fish curry":{cal:180,p:22,c:5,f:8,fi:1},
+  "fish fry 100g":{cal:200,p:20,c:8,f:10,fi:0},
+  // PANEER & VEG PROTEINS
+  "paneer 100g":{cal:265,p:18,c:4,f:20,fi:0},
+  "paneer 50g":{cal:133,p:9,c:2,f:10,fi:0},
+  "palak paneer":{cal:280,p:15,c:12,f:18,fi:4},
+  "paneer tikka 100g":{cal:250,p:18,c:6,f:17,fi:0},
+  "paneer butter masala":{cal:310,p:16,c:14,f:22,fi:2},
+  "paneer bhurji":{cal:270,p:16,c:8,f:19,fi:1},
+  "shahi paneer":{cal:330,p:15,c:15,f:24,fi:2},
+  "tofu 100g":{cal:76,p:8,c:2,f:5,fi:0},
+  "soya chunks 30g dry":{cal:100,p:18,c:7,f:0,fi:3},
+  "soya chunks cooked":{cal:150,p:26,c:10,f:1,fi:4},
+  // VEGETABLES
+  "mixed veg sabzi":{cal:120,p:4,c:15,f:5,fi:4},
+  "aloo gobi":{cal:180,p:4,c:28,f:6,fi:5},
+  "bhindi masala":{cal:130,p:3,c:14,f:7,fi:4},
+  "baingan bharta":{cal:150,p:4,c:18,f:7,fi:6},
+  "aloo matar":{cal:200,p:5,c:32,f:6,fi:5},
+  "gajar matar":{cal:120,p:4,c:20,f:3,fi:5},
+  "broccoli 100g":{cal:55,p:4,c:9,f:1,fi:3},
+  "broccoli 200g":{cal:110,p:7,c:18,f:1,fi:6},
+  "spinach 100g":{cal:23,p:3,c:4,f:0,fi:2},
+  "palak 1 bowl":{cal:45,p:4,c:6,f:1,fi:3},
+  "spinach 1 cup":{cal:45,p:4,c:6,f:1,fi:3},
+  "carrot 1 medium":{cal:40,p:1,c:10,f:0,fi:3},
+  "cucumber 1 medium":{cal:30,p:1,c:7,f:0,fi:1},
+  "tomato 1 medium":{cal:22,p:1,c:5,f:0,fi:2},
+  "onion 1 medium":{cal:40,p:1,c:9,f:0,fi:2},
+  "capsicum 1 medium":{cal:25,p:1,c:6,f:0,fi:2},
+  "green beans 100g":{cal:31,p:2,c:7,f:0,fi:4},
+  "green peas 100g":{cal:81,p:5,c:14,f:0,fi:5},
+  "corn 100g":{cal:86,p:3,c:19,f:1,fi:2},
+  "sweet potato 100g":{cal:86,p:2,c:20,f:0,fi:3},
+  "mushroom 100g":{cal:22,p:3,c:3,f:0,fi:1},
+  "mixed salad":{cal:60,p:3,c:10,f:1,fi:4},
+  "beans salad":{cal:200,p:10,c:35,f:2,fi:10},
+  // FRUITS
+  "banana":{cal:90,p:1,c:23,f:0,fi:3},
+  "banana 1 medium":{cal:105,p:1,c:27,f:0,fi:3},
+  "apple":{cal:80,p:0,c:21,f:0,fi:4},
+  "apple 1 medium":{cal:95,p:0,c:25,f:0,fi:4},
+  "orange":{cal:60,p:1,c:15,f:0,fi:3},
+  "orange 1 medium":{cal:62,p:1,c:15,f:0,fi:3},
+  "guava":{cal:68,p:3,c:14,f:1,fi:5},
+  "guava 1 medium":{cal:68,p:3,c:14,f:1,fi:5},
+  "mango":{cal:135,p:1,c:35,f:1,fi:2},
+  "mango 1 medium":{cal:135,p:1,c:35,f:1,fi:2},
+  "papaya 1 cup":{cal:60,p:1,c:15,f:0,fi:3},
+  "pomegranate 1 cup":{cal:105,p:2,c:26,f:1,fi:4},
+  "watermelon 1 cup":{cal:46,p:1,c:12,f:0,fi:1},
+  "grapes 100g":{cal:69,p:1,c:18,f:0,fi:1},
+  "strawberry 100g":{cal:32,p:1,c:8,f:0,fi:2},
+  "pineapple 1 cup":{cal:82,p:1,c:22,f:0,fi:2},
+  "kiwi":{cal:42,p:1,c:10,f:0,fi:2},
+  "pear":{cal:101,p:1,c:27,f:0,fi:5},
+  "chikoo":{cal:83,p:0,c:20,f:1,fi:5},
+  "litchi 100g":{cal:66,p:1,c:17,f:0,fi:1},
+  "dates 3 pieces":{cal:70,p:1,c:18,f:0,fi:2},
+  // DAIRY
+  "milk 200ml":{cal:100,p:7,c:10,f:4,fi:0},
+  "milk 250ml":{cal:125,p:8,c:12,f:5,fi:0},
+  "full fat milk 200ml":{cal:128,p:7,c:10,f:7,fi:0},
+  "toned milk 200ml":{cal:90,p:7,c:10,f:3,fi:0},
+  "skimmed milk 200ml":{cal:70,p:7,c:10,f:0,fi:0},
+  "curd dahi 150g":{cal:90,p:8,c:7,f:3,fi:0},
+  "curd dahi 200g":{cal:120,p:10,c:9,f:4,fi:0},
+  "low fat yogurt 150g":{cal:75,p:9,c:8,f:0,fi:0},
+  "greek yogurt 150g":{cal:130,p:15,c:8,f:4,fi:0},
+  "ghee 1 tsp":{cal:45,p:0,c:0,f:5,fi:0},
+  "ghee 1 tbsp":{cal:135,p:0,c:0,f:15,fi:0},
+  "butter 1 tsp":{cal:34,p:0,c:0,f:4,fi:0},
+  "butter 1 tbsp":{cal:102,p:0,c:0,f:12,fi:0},
+  "cheese slice":{cal:70,p:4,c:1,f:6,fi:0},
+  "cheese 30g":{cal:110,p:7,c:1,f:9,fi:0},
+  "whey protein 1 scoop":{cal:120,p:25,c:4,f:1,fi:0},
+  "whey protein shake":{cal:160,p:28,c:6,f:3,fi:0},
+  "casein protein 1 scoop":{cal:110,p:24,c:3,f:1,fi:0},
+  "mass gainer 1 scoop":{cal:380,p:20,c:70,f:4,fi:2},
+  // OATS & BREAKFAST
+  "oats 50g":{cal:190,p:7,c:33,f:4,fi:5},
+  "oats 80g":{cal:304,p:11,c:53,f:6,fi:8},
+  "oats 100g":{cal:389,p:17,c:66,f:7,fi:10},
+  "protein oats":{cal:250,p:20,c:30,f:5,fi:3},
+  "overnight oats":{cal:300,p:15,c:48,f:7,fi:6},
+  "muesli 50g":{cal:195,p:5,c:36,f:4,fi:4},
+  "granola 50g":{cal:220,p:5,c:36,f:7,fi:3},
+  "cornflakes 30g":{cal:110,p:2,c:25,f:0,fi:1},
+  "poha 1 cup":{cal:220,p:4,c:45,f:3,fi:2},
+  "upma 1 cup":{cal:210,p:5,c:38,f:5,fi:3},
+  "sabudana khichdi":{cal:320,p:3,c:65,f:7,fi:1},
+  "besan chilla":{cal:120,p:7,c:16,f:3,fi:3},
+  "moong dal chilla":{cal:75,p:5,c:11,f:2,fi:2},
+  // SOUTH INDIAN
+  "idli 1 piece":{cal:65,p:2,c:14,f:0,fi:1},
+  "idli 2 pieces":{cal:130,p:4,c:27,f:1,fi:1},
+  "idli 3 pieces":{cal:195,p:6,c:41,f:1,fi:2},
+  "dosa plain":{cal:155,p:4,c:29,f:3,fi:1},
+  "masala dosa":{cal:300,p:7,c:50,f:8,fi:4},
+  "uttapam 1 piece":{cal:180,p:5,c:32,f:4,fi:2},
+  "vada 1 piece":{cal:100,p:3,c:14,f:4,fi:1},
+  "pongal 1 cup":{cal:220,p:7,c:38,f:5,fi:3},
+  "coconut chutney 2 tbsp":{cal:60,p:1,c:4,f:5,fi:2},
+  "rasam 1 cup":{cal:50,p:2,c:9,f:1,fi:2},
+  // STREET FOOD & SNACKS
+  "samosa 1":{cal:135,p:3,c:18,f:6,fi:2},
+  "pakora 100g":{cal:230,p:6,c:28,f:11,fi:3},
+  "vada pav":{cal:290,p:7,c:45,f:9,fi:4},
+  "pav bhaji":{cal:450,p:10,c:70,f:16,fi:8},
+  "chole bhature":{cal:550,p:16,c:80,f:20,fi:10},
+  "bhel puri":{cal:150,p:4,c:28,f:3,fi:3},
+  "pani puri 6 pieces":{cal:150,p:3,c:28,f:3,fi:2},
+  "dahi puri 6 pieces":{cal:220,p:6,c:38,f:5,fi:3},
+  "aloo tikki 1 piece":{cal:150,p:3,c:22,f:6,fi:2},
+  "kachori 1 piece":{cal:160,p:4,c:22,f:7,fi:2},
+  "dhokla 100g":{cal:130,p:5,c:25,f:2,fi:2},
+  "popcorn 30g":{cal:110,p:3,c:22,f:1,fi:4},
+  // NUTS & SEEDS
+  "almonds 20g":{cal:116,p:4,c:4,f:10,fi:2},
+  "almonds 30g":{cal:174,p:6,c:6,f:15,fi:4},
+  "cashews 20g":{cal:113,p:3,c:7,f:9,fi:1},
+  "cashews 30g":{cal:170,p:5,c:10,f:13,fi:1},
+  "walnuts 20g":{cal:130,p:3,c:3,f:13,fi:1},
+  "peanuts 30g":{cal:170,p:8,c:6,f:14,fi:2},
+  "roasted chana 30g":{cal:100,p:7,c:13,f:2,fi:4},
+  "mixed nuts 25g":{cal:160,p:4,c:7,f:13,fi:2},
+  "sunflower seeds 20g":{cal:115,p:4,c:4,f:10,fi:2},
+  "pumpkin seeds 20g":{cal:113,p:6,c:3,f:9,fi:1},
+  "flaxseeds 1 tbsp":{cal:37,p:1,c:2,f:3,fi:3},
+  "chia seeds 1 tbsp":{cal:58,p:2,c:5,f:4,fi:4},
+  "sabja seeds 1 tbsp":{cal:25,p:1,c:3,f:1,fi:3},
+  "peanut butter 1 tbsp":{cal:95,p:4,c:3,f:8,fi:1},
+  "peanut butter 2 tbsp":{cal:190,p:8,c:6,f:16,fi:2},
+  "almond butter 1 tbsp":{cal:98,p:3,c:3,f:9,fi:1},
+  // NANDOS CP
+  "nandos quarter chicken breast":{cal:290,p:42,c:0,f:10,fi:0},
+  "nandos quarter chicken thigh leg":{cal:330,p:35,c:0,f:18,fi:0},
+  "nandos half chicken":{cal:540,p:68,c:0,f:24,fi:0},
+  "nandos full chicken":{cal:1080,p:136,c:0,f:48,fi:0},
+  "nandos spicy rice":{cal:230,p:5,c:48,f:3,fi:2},
+  "nandos corn on cob":{cal:140,p:4,c:25,f:3,fi:3},
+  "nandos coleslaw":{cal:150,p:1,c:14,f:10,fi:2},
+  "nandos mashed potato":{cal:190,p:3,c:30,f:7,fi:3},
+  "nandos garlic bread":{cal:280,p:7,c:42,f:9,fi:2},
+  "nandos wrap":{cal:450,p:35,c:45,f:12,fi:3},
+  "nandos burger":{cal:490,p:36,c:46,f:17,fi:2},
+  "nandos peri chips":{cal:380,p:5,c:55,f:16,fi:5},
+  // PROTEIN CHEF GURGAON
+  "protein chef chicken keema":{cal:290,p:42,c:8,f:8,fi:2},
+  "protein chef butter chicken":{cal:270,p:38,c:12,f:8,fi:2},
+  "protein chef chicken rice bowl":{cal:380,p:40,c:42,f:6,fi:4},
+  "protein chef dal protein bowl":{cal:320,p:22,c:45,f:5,fi:9},
+  "protein chef grilled chicken":{cal:230,p:40,c:2,f:6,fi:0},
+  // EATFIT
+  "eatfit grilled chicken bowl":{cal:380,p:35,c:42,f:8,fi:6},
+  "eatfit quinoa bowl":{cal:350,p:18,c:52,f:8,fi:7},
+  "eatfit protein oats":{cal:280,p:22,c:35,f:6,fi:5},
+  "eatfit dal rice":{cal:360,p:14,c:65,f:5,fi:8},
+  // McDONALDS INDIA
+  "mcaloo tikki burger":{cal:330,p:8,c:52,f:11,fi:4},
+  "mcspicy chicken burger":{cal:470,p:28,c:45,f:19,fi:2},
+  "mcchicken burger":{cal:380,p:17,c:40,f:16,fi:2},
+  "mcdonalds fries medium":{cal:320,p:4,c:44,f:15,fi:4},
+  "mcdonalds fries small":{cal:230,p:3,c:30,f:11,fi:3},
+  // KFC INDIA
+  "kfc original chicken 1 piece":{cal:320,p:22,c:19,f:18,fi:1},
+  "kfc hot crispy 1 piece":{cal:310,p:20,c:19,f:17,fi:1},
+  "kfc chicken burger":{cal:440,p:25,c:42,f:19,fi:2},
+  "kfc popcorn chicken":{cal:290,p:18,c:22,f:14,fi:1},
+  "kfc fries medium":{cal:300,p:4,c:42,f:14,fi:3},
+  // SUBWAY INDIA
+  "subway 6 inch chicken breast":{cal:350,p:26,c:46,f:6,fi:4},
+  "subway 6 inch veggie":{cal:260,p:9,c:46,f:4,fi:4},
+  "subway 6 inch tuna":{cal:390,p:24,c:45,f:12,fi:4},
+  "subway footlong chicken":{cal:700,p:52,c:92,f:12,fi:8},
+  // DOMINOS INDIA
+  "dominos medium pizza slice veg":{cal:240,p:9,c:32,f:9,fi:2},
+  "dominos medium pizza slice chicken":{cal:270,p:13,c:30,f:11,fi:2},
+  "dominos garlic bread":{cal:180,p:5,c:28,f:6,fi:1},
+  // BEVERAGES
+  "black coffee":{cal:5,p:0,c:0,f:0,fi:0},
+  "espresso":{cal:5,p:0,c:0,f:0,fi:0},
+  "black tea":{cal:2,p:0,c:0,f:0,fi:0},
+  "green tea":{cal:2,p:0,c:0,f:0,fi:0},
+  "chai with milk":{cal:80,p:3,c:12,f:3,fi:0},
+  "chai 1 cup":{cal:80,p:3,c:12,f:3,fi:0},
+  "coffee latte":{cal:130,p:8,c:14,f:5,fi:0},
+  "cold coffee":{cal:180,p:7,c:28,f:5,fi:0},
+  "lassi 1 glass":{cal:180,p:7,c:28,f:5,fi:0},
+  "sweet lassi":{cal:220,p:7,c:38,f:4,fi:0},
+  "chaas buttermilk 1 glass":{cal:50,p:3,c:6,f:1,fi:0},
+  "nimbu pani 1 glass":{cal:50,p:0,c:13,f:0,fi:0},
+  "coconut water":{cal:45,p:2,c:9,f:0,fi:3},
+  "orange juice 200ml":{cal:90,p:1,c:21,f:0,fi:1},
+  "protein shake":{cal:160,p:28,c:6,f:3,fi:0},
+  "beer 330ml":{cal:145,p:1,c:13,f:0,fi:0},
+  "wine 150ml":{cal:125,p:0,c:4,f:0,fi:0},
+  "vodka 30ml":{cal:65,p:0,c:0,f:0,fi:0},
+  "whisky 30ml":{cal:70,p:0,c:0,f:0,fi:0},
+  "gin 30ml":{cal:60,p:0,c:0,f:0,fi:0},
+  // OILS & CONDIMENTS
+  "olive oil 1 tbsp":{cal:119,p:0,c:0,f:14,fi:0},
+  "coconut oil 1 tbsp":{cal:117,p:0,c:0,f:14,fi:0},
+  "mustard oil 1 tbsp":{cal:124,p:0,c:0,f:14,fi:0},
+  "ketchup 1 tbsp":{cal:15,p:0,c:4,f:0,fi:0},
+  "mayo 1 tbsp":{cal:90,p:0,c:1,f:10,fi:0},
+  "honey 1 tsp":{cal:21,p:0,c:6,f:0,fi:0},
+  "sugar 1 tsp":{cal:16,p:0,c:4,f:0,fi:0},
+  // GUT PROTOCOL
+  "sabja chia flax drink":{cal:55,p:2,c:7,f:3,fi:9},
+  "sabja chia drink":{cal:45,p:1,c:6,f:2,fi:8},
+  "chia seeds 2 tbsp":{cal:116,p:4,c:10,f:7,fi:8},
+  "psyllium husk 1 tbsp":{cal:20,p:0,c:6,f:0,fi:4},
+  // SUPPLEMENTS & PROTEIN
+  "whey protein 1 scoop":{cal:120,p:25,c:4,f:1,fi:0},
+  "protein bar":{cal:200,p:20,c:20,f:6,fi:2},
+  "quest bar":{cal:190,p:21,c:21,f:7,fi:14},
+  "roasted chana cup":{cal:200,p:13,c:32,f:3,fi:8},
+  "tuna with salad":{cal:180,p:28,c:8,f:4,fi:3},
+};
+
+const PLAN=[
+  {day:"Monday",loc:"Gurgaon — Cyberpark",meals:[
+    {t:"On waking — empty stomach",f:"Sabja + chia + ground flaxseed drink with half lemon + warm water",m:"Cal ~55 · Fibre ~19g · drink 20 min before eating"},
+    {t:"Breakfast (home)",f:"Protein oats 1 packet with milk + banana + 2 boiled eggs",m:"Cal ~460 · P 30g · C 58g · F 16g · Fibre 6g"},
+    {t:"Lunch (Protein Chef, Sector 51 — Zomato)",f:"Chicken keema curry + 2 protein roti + side salad",m:"Cal ~580 · P 48g · C 42g · F 18g · Fibre 5g"},
+    {t:"Snack",f:"Super.you protein bar + guava",m:"Cal ~270 · P 23g · C 32g · F 7g · Fibre 7g"},
+    {t:"Dinner (EatFit Gurgaon — Zomato)",f:"Grilled chicken bowl + brown rice + dal tadka",m:"Cal ~580 · P 44g · C 68g · F 12g · Fibre 9g"},
+  ]},
+  {day:"Tuesday",loc:"Gurgaon — Cyberpark",meals:[
+    {t:"On waking — empty stomach",f:"Sabja + chia + ground flaxseed drink with half lemon + warm water",m:"Cal ~55 · Fibre ~19g · drink 20 min before eating"},
+    {t:"Breakfast (home)",f:"Egg bhurji 3 eggs + 2 multigrain toast + orange",m:"Cal ~410 · P 23g · C 44g · F 18g · Fibre 4g"},
+    {t:"Lunch (Protein Chef — Zomato)",f:"Butter chicken + 2 protein roti + dal soup",m:"Cal ~620 · P 44g · C 50g · F 20g · Fibre 6g"},
+    {t:"Snack",f:"Yoga Bar protein oats + apple",m:"Cal ~330 · P 21g · C 51g · F 5g · Fibre 7g"},
+    {t:"Dinner (EatFit Gurgaon — Zomato)",f:"Palak chicken + brown rice + raita + salad",m:"Cal ~550 · P 42g · C 60g · F 12g · Fibre 8g"},
+  ]},
+  {day:"Wednesday",loc:"CP — Delhi",meals:[
+    {t:"On waking — empty stomach",f:"Sabja + chia + ground flaxseed drink with half lemon + warm water",m:"Cal ~55 · Fibre ~19g · drink 20 min before eating"},
+    {t:"Breakfast (home)",f:"Protein oats 50g with milk + 2 boiled eggs + banana",m:"Cal ~455 · P 30g · C 60g · F 16g · Fibre 6g"},
+    {t:"Lunch (Nandos CP)",f:"Quarter chicken breast (lemon & herb) + spicy rice + broccoli",m:"Cal ~555 · P 50g · C 52g · F 13g · Fibre 4g"},
+    {t:"Snack",f:"Almonds 20g + guava",m:"Cal ~185 · P 7g · C 18g · F 11g · Fibre 7g"},
+    {t:"Dinner (Zomato order)",f:"Dal makhani + 2 roti + chicken tikka 6 pcs + mixed salad",m:"Cal ~670 · P 48g · C 80g · F 18g · Fibre 15g"},
+  ]},
+  {day:"Thursday",loc:"Gurgaon — Cyberpark",meals:[
+    {t:"On waking — empty stomach",f:"Sabja + chia + ground flaxseed drink with half lemon + warm water",m:"Cal ~55 · Fibre ~19g · drink 20 min before eating"},
+    {t:"Breakfast (home)",f:"Moong dal chilla 3 pcs + 2 eggs + yogurt",m:"Cal ~430 · P 29g · C 40g · F 20g · Fibre 5g"},
+    {t:"Lunch (Protein Chef — Zomato)",f:"Chicken curry + brown rice + dal + salad",m:"Cal ~590 · P 47g · C 62g · F 15g · Fibre 8g"},
+    {t:"Snack",f:"Super.you protein bar + banana",m:"Cal ~290 · P 21g · C 41g · F 6g · Fibre 5g"},
+    {t:"Dinner (Zomato order)",f:"Tandoori chicken 200g + 2 roti + dal tadka + salad",m:"Cal ~650 · P 64g · C 60g · F 16g · Fibre 9g"},
+  ]},
+  {day:"Friday",loc:"CP — Delhi",meals:[
+    {t:"On waking — empty stomach",f:"Sabja + chia + ground flaxseed drink with half lemon + warm water",m:"Cal ~55 · Fibre ~19g · drink 20 min before eating"},
+    {t:"Breakfast (home)",f:"4 boiled eggs + 2 multigrain toast + guava",m:"Cal ~490 · P 30g · C 42g · F 22g · Fibre 8g"},
+    {t:"Lunch (Nandos CP)",f:"Half peri-peri chicken + broccoli + spicy rice (half portion)",m:"Cal ~690 · P 76g · C 26g · F 26g · Fibre 2g"},
+    {t:"Snack",f:"Yoga Bar protein oats + apple",m:"Cal ~330 · P 21g · C 51g · F 5g · Fibre 7g"},
+    {t:"Dinner (Protein Bar CP — Zomato)",f:"Chicken tikka pizza whole wheat + green salad",m:"Cal ~480 · P 38g · C 52g · F 12g · Fibre 5g"},
+  ]},
+  {day:"Saturday",loc:"Flexible",meals:[
+    {t:"On waking — empty stomach",f:"Sabja + chia + ground flaxseed drink with half lemon + warm water",m:"Cal ~55 · Fibre ~19g · drink 20 min before eating"},
+    {t:"Breakfast (home)",f:"Protein oats 1 packet with milk + yogurt + banana",m:"Cal ~380 · P 27g · C 50g · F 9g · Fibre 6g"},
+    {t:"Lunch (any restaurant — grilled/tandoori)",f:"Tandoori fish 200g or grilled chicken + dal + 2 roti + salad",m:"Cal ~600 · P 55g · C 45g · F 16g · Fibre 9g"},
+    {t:"Snack",f:"Mixed nuts 25g + Super.you bar",m:"Cal ~340 · P 24g · C 22g · F 19g · Fibre 3g"},
+    {t:"Dinner (home — high fibre day)",f:"Rajma 1 cup + 2 roti + raita + salad",m:"Cal ~490 · P 21g · C 80g · F 6g · Fibre 17g"},
+  ]},
+  {day:"Sunday",loc:"Flexible",meals:[
+    {t:"On waking — empty stomach",f:"Sabja + chia + ground flaxseed drink with half lemon + warm water",m:"Cal ~55 · Fibre ~19g · drink 20 min before eating"},
+    {t:"Breakfast (home)",f:"Moong dal chilla 3 pcs + 2 boiled eggs + yogurt + mango",m:"Cal ~520 · P 30g · C 55g · F 18g · Fibre 5g"},
+    {t:"Lunch (restaurant or home)",f:"Non-veg thali — chicken curry + dal + rice + salad",m:"Cal ~680 · P 42g · C 72g · F 20g · Fibre 8g"},
+    {t:"Snack",f:"Tuna can 185g + 2 multigrain toast",m:"Cal ~280 · P 38g · C 24g · F 3g · Fibre 3g"},
+    {t:"Dinner (home — light)",f:"Grilled chicken breast 200g + mixed veg salad + 1 roti",m:"Cal ~480 · P 52g · C 30g · F 12g · Fibre 6g"},
+  ]},
+]
+
+let cdate=new Date();
+
+function dkey(d){return d.toISOString().split('T')[0]}
+function load(){try{const s=localStorage.getItem('nt-'+dkey(cdate));return s?JSON.parse(s):[]}catch(e){return[]}}
+function save(ents){try{localStorage.setItem('nt-'+dkey(cdate),JSON.stringify(ents))}catch(e){}}
+function totals(ents){return ents.reduce((a,e)=>({cal:a.cal+(+e.cal||0),p:a.p+(+e.p||0),c:a.c+(+e.c||0),f:a.f+(+e.f||0),fi:a.fi+(+e.fi||0)}),{cal:0,p:0,c:0,f:0,fi:0})}
+
+function gcol(pct){
+  if(pct>105)return'var(--red)';
+  if(pct>=90)return'var(--green)';
+  if(pct>=50)return'var(--amber)';
+  return'#D3D1C7';
+}
+function gtcol(pct){
+  if(pct>105)return'var(--rtxt)';
+  if(pct>=90)return'var(--gtxt)';
+  if(pct>=50)return'var(--atxt)';
+  return'var(--text3)';
+}
+
+function renderDate(){
+  const td=new Date();
+  const isToday=dkey(cdate)===dkey(td);
+  const opts={weekday:'long',month:'long',day:'numeric'};
+  document.getElementById('dlbl').innerHTML=cdate.toLocaleDateString('en-IN',opts)+(isToday?'<span class="tbadge">Today</span>':'');
+}
+
+function renderMacros(tot){
+  const items=[
+    {l:'Calories',cur:tot.cal,tgt:T.cal,u:'kcal'},
+    {l:'Protein',cur:tot.p,tgt:T.p,u:'g'},
+    {l:'Carbs',cur:tot.c,tgt:T.c,u:'g'},
+    {l:'Fat',cur:tot.f,tgt:T.f,u:'g'},
+    {l:'Fibre',cur:tot.fi,tgt:T.fi,u:'g'},
+  ];
+  document.getElementById('macgrid').innerHTML=items.map(m=>{
+    const pct=Math.min(110,Math.round((m.cur/m.tgt)*100));
+    const fp=Math.min(100,pct);
+    const col=gcol(pct);
+    return`<div class="mc">
+      <div class="mc-l">${m.l}</div>
+      <div class="mc-v">${Math.round(m.cur)}<span>/${m.tgt}${m.u}</span></div>
+      <div class="mc-bar"><div class="mc-fill" style="width:${fp}%;background:${col}"></div></div>
+      <div class="mc-pct" style="color:${gcol(pct)}">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderRem(tot){
+  const items=[
+    {l:'Calories',v:T.cal-tot.cal,u:' kcal'},
+    {l:'Protein',v:T.p-tot.p,u:'g'},
+    {l:'Carbs',v:T.c-tot.c,u:'g'},
+    {l:'Fat',v:T.f-tot.f,u:'g'},
+    {l:'Fibre',v:T.fi-tot.fi,u:'g'},
+  ];
+  const shorts=items.filter(i=>Math.round(i.v)>0);
+  const dones=items.filter(i=>Math.round(i.v)<=0);
+  const el=document.getElementById('remrow');
+  if(shorts.length===0){
+    el.innerHTML='<span class="rem-alldone">All targets hit today ✓ — great work</span>';
+  } else {
+    el.innerHTML='<span class="rem-l">Short today:</span>'+
+      shorts.map(i=>'<span class="rem-short">'+i.l+' <strong>+'+Math.round(i.v)+i.u+'</strong></span>').join('')+
+      dones.map(i=>'<span class="rem-ok">'+i.l+' ✓</span>').join('');
+  }
+}
+
+function renderLog(ents){
+  document.getElementById('entcount').textContent=ents.length+' entr'+(ents.length===1?'y':'ies');
+  if(!ents.length){
+    document.getElementById('logbody').innerHTML='<div class="empty">No food logged yet — add below or pick from presets</div>';
+    return;
+  }
+  const tot=totals(ents);
+  document.getElementById('logbody').innerHTML=`<table class="log-tbl">
+    <thead><tr><th>Food</th><th>Cal</th><th>P</th><th>C</th><th>F</th><th>Fi</th><th></th></tr></thead>
+    <tbody>
+    ${ents.map(e=>`<tr>
+      <td class="td-name" title="${e.n}">${e.n}</td>
+      <td>${e.cal||0}</td><td>${e.p||0}</td><td>${e.c||0}</td><td>${e.f||0}</td><td>${e.fi||0}</td>
+      <td><button class="delbtn" onclick="del('${e.id}')" title="Remove">&#215;</button></td>
+    </tr>`).join('')}
+    <tr class="tot-row">
+      <td>Total</td>
+      <td>${Math.round(tot.cal)}</td><td>${Math.round(tot.p)}</td><td>${Math.round(tot.c)}</td><td>${Math.round(tot.f)}</td><td>${Math.round(tot.fi)}</td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>`;
+}
+
+function renderPresets(filter=''){
+  const show=filter.length>0
+    ?PR.filter(p=>p.n.toLowerCase().includes(filter.toLowerCase())).slice(0,12)
+    :PR.slice(0,18);
+  document.getElementById('presets').innerHTML=show.map((p,i)=>{
+    const idx=PR.indexOf(p);
+    return`<button class="pbtn" data-i="${idx}" onclick="pick(${idx})">${p.n}</button>`;
+  }).join('');
+}
+
+function pick(idx){
+  const p=PR[idx];
+  document.getElementById('fn').value=p.n;
+  document.getElementById('fc').value=p.cal;
+  document.getElementById('fp2').value=p.p;
+  document.getElementById('fca').value=p.c;
+  document.getElementById('ff').value=p.f;
+  document.getElementById('ffi').value=p.fi;
+}
+
+function fp(v){renderPresets(v)}
+
+function addEntry(){
+  const name=document.getElementById('fn').value.trim();
+  if(!name)return;
+  const e={
+    id:Date.now()+'',n:name,
+    cal:+document.getElementById('fc').value||0,
+    p:+document.getElementById('fp2').value||0,
+    c:+document.getElementById('fca').value||0,
+    f:+document.getElementById('ff').value||0,
+    fi:+document.getElementById('ffi').value||0,
+  };
+  const ents=load();ents.push(e);save(ents);
+  ['fn','fc','fp2','fca','ff','ffi'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('qty-row').style.display='none';
+  document.getElementById('lhint').style.display='none';
+  window._base=null;
+  renderPresets();refresh();
+}
+
+function del(id){
+  const ents=load().filter(e=>e.id!==id);save(ents);refresh();
+}
+
+function go(dir){
+  const d=new Date(cdate);d.setDate(d.getDate()+dir);cdate=d;refresh();
+}
+
+function refresh(){
+  const ents=load();const tot=totals(ents);
+  renderDate();renderMacros(tot);renderRem(tot);renderLog(ents);
+}
+
+function renderPlan(){
+  const td=new Date();
+  const todayName=td.toLocaleDateString('en-US',{weekday:'long'});
+  document.getElementById('plancard').innerHTML=PLAN.map(day=>{
+    const isT=day.day===todayName;
+    return`<div class="plan-day ${isT?'today-d':''}">
+      <div class="pd-hdr">
+        <span class="pd-name">${day.day}</span>
+        <span class="pd-loc">${day.loc}</span>
+        ${isT?'<span class="pd-today">Today</span>':''}
+      </div>
+      ${day.meals.map(m=>`<div class="pm">
+        <div class="pm-type">${m.t}</div>
+        <div class="pm-food">${m.f}</div>
+        <div class="pm-macros">${m.m}</div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+function scoreKey(key,q){
+  if(key===q)return 100;
+  if(key.startsWith(q))return 80;
+  const words=q.split(/\s+/).filter(w=>w.length>1);
+  let s=0;
+  for(const w of words){if(key.includes(w))s+=key.startsWith(w)?3:1;}
+  return s;
+}
+
+function fillMacros(key,val,servings){
+  servings=servings||1;
+  window._base={cal:val.cal||0,p:val.p||0,c:val.c||0,f:val.f||0,fi:val.fi||0};
+  window._baseKey=key;
+  document.getElementById('fc').value=Math.round(val.cal*servings)||0;
+  document.getElementById('fp2').value=Math.round(val.p*servings)||0;
+  document.getElementById('fca').value=Math.round(val.c*servings)||0;
+  document.getElementById('ff').value=Math.round(val.f*servings)||0;
+  document.getElementById('ffi').value=Math.round(val.fi*servings)||0;
+  document.getElementById('fqty').value=servings;
+  document.getElementById('qty-lbl').textContent='× '+servings+' serving'+(servings!==1?'s':'')+' = '+Math.round(val.cal*servings)+' kcal total';
+  document.getElementById('qty-row').style.display='';
+}
+
+function scaleQty(){
+  if(!window._base)return;
+  const s=parseFloat(document.getElementById('fqty').value)||1;
+  const b=window._base;
+  document.getElementById('fc').value=Math.round(b.cal*s)||0;
+  document.getElementById('fp2').value=Math.round(b.p*s)||0;
+  document.getElementById('fca').value=Math.round(b.c*s)||0;
+  document.getElementById('ff').value=Math.round(b.f*s)||0;
+  document.getElementById('ffi').value=Math.round(b.fi*s)||0;
+  document.getElementById('qty-lbl').textContent='× '+s+' serving'+(s!==1?'s':'')+' = '+Math.round(b.cal*s)+' kcal total';
+}
+
+function lookupMacros(){
+  const q=document.getElementById('fn').value.trim().toLowerCase();
+  const hint=document.getElementById('lhint');
+  if(!q){alert('Type a food name first');return;}
+  hideSugg();
+  let best=null,bestScore=0;
+  for(const [key,val] of Object.entries(DB)){
+    const s=scoreKey(key,q);
+    if(s>bestScore){bestScore=s;best={key,val};}
+  }
+  if(best&&bestScore>0){
+    fillMacros(best.key,best.val,1);
+    hint.textContent='Matched: "'+best.key+'" — change qty above to scale macros';
+    hint.style.color='var(--green)';
+    hint.style.display='block';
+  } else {
+    hint.textContent='Not found in database (320+ foods). Check spelling or enter macros manually.';
+    hint.style.color='var(--rtxt)';
+    hint.style.display='block';
+  }
+}
+
+// Autocomplete suggestions
+let _suggIdx=-1;
+let _suggData=[];
+function showSugg(raw){
+  const q=(raw||'').toLowerCase().trim();
+  const box=document.getElementById('sugg');
+  if(q.length<2){box.style.display='none';return;}
+  const results=Object.entries(DB)
+    .map(([k,v])=>({k,v,s:scoreKey(k,q)}))
+    .filter(r=>r.s>0)
+    .sort((a,b)=>b.s-a.s)
+    .slice(0,9);
+  if(!results.length){box.style.display='none';return;}
+  _suggIdx=-1;
+  _suggData=results;
+  box.innerHTML=results.map((r,i)=>
+    '<div class="sugg-item" data-i="'+i+'">'
+    +'<span class="sugg-name">'+r.k+'</span>'
+    +'<span class="sugg-cal">'+r.v.cal+' kcal · '+r.v.p+'g P · '+r.v.fi+'g fiber</span></div>'
+  ).join('');
+  box.style.display='block';
+}
+function hideSugg(){document.getElementById('sugg').style.display='none';}
+function pickSugg(key,val){
+  document.getElementById('fn').value=key;
+  hideSugg();
+  fillMacros(key,val,1);
+  const hint=document.getElementById('lhint');
+  hint.textContent='Matched: "'+key+'" — adjust qty above to scale';
+  hint.style.color='var(--green)';
+  hint.style.display='block';
+}
+function suggNav(e){
+  const box=document.getElementById('sugg');
+  const items=box.querySelectorAll('.sugg-item');
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();_suggIdx=Math.min(_suggIdx+1,items.length-1);}
+  else if(e.key==='ArrowUp'){e.preventDefault();_suggIdx=Math.max(_suggIdx-1,0);}
+  else if(e.key==='Enter'&&_suggIdx>=0){e.stopPropagation();if(_suggData[_suggIdx])pickSugg(_suggData[_suggIdx].k,_suggData[_suggIdx].v);return;}
+  else if(e.key==='Escape'){hideSugg();return;}
+  items.forEach((el,i)=>el.classList.toggle('active',i===_suggIdx));
+}
+// Delegation – no inline handlers needed
+document.addEventListener('DOMContentLoaded',function(){
+  var box=document.getElementById('sugg');
+  if(box) box.addEventListener('mousedown',function(e){
+    var item=e.target.closest('.sugg-item');
+    if(item){var i=+item.dataset.i;if(_suggData[i])pickSugg(_suggData[i].k,_suggData[i].v);}
+  });
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.activeElement.closest('.addfm'))addEntry();
+});
+
+refresh();renderPresets();renderPlan();
+</script>
+
+  <script>
+    // PWA install
+    if('serviceWorker' in navigator){
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('SW registered'))
+          .catch(e => console.log('SW error', e));
+      });
+    }
+    // iOS "Add to Home Screen" nudge — show once
+    window.addEventListener('load', () => {
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      const shown = localStorage.getItem('pwa-nudge');
+      if(isIOS && !isStandalone && !shown){
+        localStorage.setItem('pwa-nudge','1');
+        setTimeout(() => {
+          const b = document.createElement('div');
+          b.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#1e293b;color:#fff;padding:16px 20px;font-size:14px;z-index:9999;border-top:2px solid #3b82f6;display:flex;align-items:center;gap:12px;';
+          b.innerHTML = '<span style="font-size:22px">📲</span><div><strong>Add to Home Screen</strong><br><span style="opacity:.7;font-size:12px">Tap Share ↑ then "Add to Home Screen" for app experience</span></div><button onclick="this.parentNode.remove()" style="margin-left:auto;background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer">×</button>';
+          document.body.appendChild(b);
+        }, 2000);
+      }
+    });
+  </script>
+</body>
+</html>
